@@ -29,10 +29,10 @@ MAPA = "https://maps.google.com/maps?q=" + quote("Av. Vereador José Diniz, 3300
 MENU = [("escritorio", "O ESCRITÓRIO"), ("advogados", "ADVOGADOS"), ("artigos", "ARTIGOS"), ("livros", "LIVROS"), ("contato", "CONTATO")]
 
 ADVOGADOS = [
-    ("andrea-kahn", "DRA. ANDRÉA PATRÍCIA TOLEDO TÁVORA NIESS KAHN", "SÓCIA - OAB/SP 221.337", "Dra. Andréa Kahn", 540, 739),
-    ("luciana-souza", "DRA. LUCIANA TOLEDO NIESS DE SOUZA", "SÓCIA - OAB/SP 195.377", "Dra. Luciana Souza", 369, 434),
-    ("lucy-niess", "DRA. LUCY TOLEDO DAS DORES NIESS", "SÓCIA - OAB/SP 33.882", "Dra. Lucy Niess", 210, 280),
-    ("pedro-niess", "DR. PEDRO HENRIQUE TÁVORA NIESS", "SÓCIO - OAB/SP 33.697", "Dr. Pedro Niess", 920, 1320),
+    ("andrea-kahn", "Dra. Andréa Patrícia Toledo Távora Niess Kahn", "Sócia - OAB/SP 221.337", "Dra. Andréa Kahn", 540, 739),
+    ("luciana-souza", "Dra. Luciana Toledo Niess de Souza", "Sócia - OAB/SP 195.377", "Dra. Luciana Souza", 369, 434),
+    ("lucy-niess", "Dra. Lucy Toledo das Dores Niess", "Sócia - OAB/SP 33.882", "Dra. Lucy Niess", 210, 280),
+    ("pedro-niess", "Dr. Pedro Henrique Távora Niess", "Sócio - OAB/SP 33.697", "Dr. Pedro Niess", 920, 1320),
 ]
 
 # Uma linha por advogado: áreas tiradas do próprio currículo e dos livros de cada um.
@@ -41,6 +41,29 @@ FOCO = {
     "luciana-souza": "Direito Internacional, Eleitoral, Ambiental e das Pessoas com Deficiência",
     "lucy-niess": "Direito do Trabalho, Civil e Empresarial",
     "pedro-niess": "Direito Eleitoral, Civil e Processual Civil",
+}
+
+# Ícones de traço fino (desenho no estilo Lucide, licença ISC), herdam a cor do texto.
+ICONES = {
+    "facebook": '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+    "instagram": '<rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+    "whatsapp": '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.5 9.5c0 3 2 5 5 5l1-1.2-1.8-.9-.8.8c-.9-.4-1.7-1.2-2.1-2.1l.8-.8-.9-1.8z"/>',
+    "telefone": '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    "email": '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+}
+
+
+def icone(nome, tamanho=24):
+    return (f'<svg class="icone" viewBox="0 0 24 24" width="{tamanho}" height="{tamanho}" fill="none" stroke="currentColor" '
+            f'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONES[nome]}</svg>')
+
+
+# Frase de abertura de cada advogado, tirada do próprio currículo. Proposta: confirmar com o escritório.
+ABERTURA = {
+    "andrea-kahn": "Doutora pela PUC-SP, com formação na escola da Ordem dos Advogados de Paris, Andréa acompanha de perto questões de família, casos que atravessam fronteiras e a defesa dos direitos das pessoas com deficiência.",
+    "luciana-souza": "Doutora pela PUC-SP e professora por muitos anos, Luciana une o direito internacional, eleitoral e ambiental a uma visão humanista do Direito, tema do grupo de pesquisa que fundou.",
+    "lucy-niess": "Com a experiência de Auditora-Fiscal do Trabalho e de professora na USP e na PUC-SP, Lucy orienta pessoas e empresas para que as relações de trabalho sejam justas e seguras para os dois lados.",
+    "pedro-niess": "Subprocurador-Geral da República aposentado e professor de Direito por cerca de 40 anos, Pedro traz ao escritório a experiência de quem conheceu o processo civil e o eleitoral por dentro.",
 }
 
 # Colunas da página de livros, na ordem do original.
@@ -68,17 +91,17 @@ EDICAO = {
 }
 
 AREAS = [
-    ("pessoasfsicas", "pessoas", "PARA PESSOAS FÍSICAS", "icone-pessoas"),
-    ("empresas", "empresas", "PARA EMPRESAS", "icone-empresas"),
-    ("eleitoral", "eleitoral", "PARA PARTIDOS, CANDIDATOS,<br>PRÉ-CANDIDATOS E COLIGAÇÕES", "icone-eleitoral"),
-    ("assessoria", "assessoria", "ASSESSORIA E CONCILIAÇÕES", "icone-assessoria"),
+    ("pessoasfsicas", "pessoas", "Para pessoas físicas", "icone-pessoas"),
+    ("empresas", "empresas", "Para empresas", "icone-empresas"),
+    ("eleitoral", "eleitoral", "Para partidos, candidatos,<br>pré-candidatos e coligações", "icone-eleitoral"),
+    ("assessoria", "assessoria", "Assessoria e conciliações", "icone-assessoria"),
 ]
 
 ATUACAO = [
-    ("pessoasfsicas", "pessoas", "PARA<br>PESSOAS FÍSICAS", "icone-pessoas"),
-    ("empresas", "empresas", "PARA<br>EMPRESAS", "icone-empresas"),
-    ("eleitoral", "eleitoral", "PARA PARTIDOS POLÍTICOS,<br>PRÉ-CANDIDATOS, CANDIDATOS E COLIGAÇÕES", "icone-eleitoral"),
-    ("assessoria", "assessoria", "ASSESSORIA E CONCILIAÇÕES", "icone-assessoria"),
+    ("pessoasfsicas", "pessoas", "Para<br>pessoas físicas", "icone-pessoas"),
+    ("empresas", "empresas", "Para<br>empresas", "icone-empresas"),
+    ("eleitoral", "eleitoral", "Para partidos políticos,<br>pré-candidatos, candidatos e coligações", "icone-eleitoral"),
+    ("assessoria", "assessoria", "Assessoria e conciliações", "icone-assessoria"),
 ]
 
 BLOG = json.loads((CONTENT / "blog.json").read_text(encoding="utf-8"))
@@ -185,16 +208,16 @@ class Site:
 
     def sociais(self, cor):
         return f"""<div class="sociais">
-  <a href="http://www.facebook.com/toledoniess" target="_blank" rel="noopener"><img src="{self.img(f"facebook-{cor}.webp")}" alt="Facebook" width="28" height="28"></a>
-  <a href="https://www.instagram.com/toledoniess/" target="_blank" rel="noopener"><img src="{self.img(f"instagram-{cor}.webp")}" alt="Instagram" width="28" height="28"></a>
+  <a href="http://www.facebook.com/toledoniess" target="_blank" rel="noopener" aria-label="Facebook">{icone("facebook", 28)}</a>
+  <a href="https://www.instagram.com/toledoniess/" target="_blank" rel="noopener" aria-label="Instagram">{icone("instagram", 28)}</a>
 </div>"""
 
     def canais(self):
         """Ocupa o lugar do formulário do Wix."""
         return f"""<div class="canais">
-  <a href="{WHATSAPP}" target="_blank" rel="noopener"><strong>WhatsApp</strong> (011) 91665-2932</a>
-  <a href="tel:+551150929141"><strong>Telefone</strong> (011) 5092-9141</a>
-  <a href="mailto:{EMAIL}?subject={ASSUNTO}"><strong>Email</strong> {EMAIL}</a>
+  <a href="{WHATSAPP}" target="_blank" rel="noopener">{icone("whatsapp")}<span><strong>WhatsApp</strong> (011) 91665-2932</span></a>
+  <a href="tel:+551150929141">{icone("telefone")}<span><strong>Telefone</strong> (011) 5092-9141</span></a>
+  <a href="mailto:{EMAIL}?subject={ASSUNTO}">{icone("email")}<span><strong>Email</strong> {EMAIL}</span></a>
 </div>"""
 
     def ancoras(self, itens):
@@ -289,12 +312,12 @@ class Site:
 </section>
 <section class="filosofia">
   <img src="{self.img("tn.webp")}" alt="" width="86" height="51">
-  <h2>NOSSA FILOSOFIA</h2>
+  <h2>Nossa filosofia</h2>
   {self.fragmento("home/filosofia")}
 </section>
 <section class="atuacao">
   <img src="{self.img("tn.webp")}" alt="" width="86" height="51">
-  <h2>ATUAÇÃO</h2>
+  <h2>Atuação</h2>
   <div class="itens">
 {itens}
   </div>
@@ -302,7 +325,7 @@ class Site:
 </section>
 <section class="fale">
   <div class="caixa">
-    <h2>FALE CONOSCO</h2>
+    <h2>Fale conosco</h2>
     <div class="duas">
       <div class="dados">{self.fragmento("home/contato")}</div>
       {self.canais()}
@@ -324,16 +347,16 @@ class Site:
         corpo = f"""<div class="faixa faixa-logo"><img src="{self.img("logo-horizontal.webp")}" alt="Toledo Niess Advocacia Humanizada" width="791" height="156"></div>
 <div class="caixa escritorio">
 <section id="o-escritorio" class="linha">
-  <div><h1>O ESCRITÓRIO</h1><p class="sub">Ambiente familiar e de confiança</p></div>
+  <div><h1>O escritório</h1><p class="sub">Ambiente familiar e de confiança</p></div>
   <div>{self.fragmento("escritorio/escritorio")}</div>
 </section>
 <section class="linha">
-  <div><h2>ÁREAS DE ATUAÇÃO</h2><p class="sub">Ampla abrangência - apoio integral ao cliente</p></div>
+  <div><h2>Áreas de atuação</h2><p class="sub">Ampla abrangência - apoio integral ao cliente</p></div>
   <div>{self.fragmento("escritorio/areas")}</div>
 </section>
 {areas}
 <section id="satisfacao" class="linha">
-  <div><h2>SATISFAÇÃO</h2><p class="sub">Clientes satisfeitos sempre</p></div>
+  <div><h2>Satisfação</h2><p class="sub">Clientes satisfeitos sempre</p></div>
   <div>{self.fragmento("escritorio/satisfacao")}</div>
 </section>
 </div>
@@ -348,12 +371,13 @@ class Site:
   <div>
     <h2>{nome}</h2>
     <p class="oab">{oab}</p>
+    <p class="abertura">{ABERTURA[slug]}</p>
     <p class="foco"><strong>Atuação:</strong> {FOCO[slug]}</p>
     <div class="curriculo">{self.fragmento("advogados/" + slug)}</div>
-    <a class="botao" href="{self.url("contato")}">FALE COMIGO</a>
+    <a class="botao" href="{self.url("contato")}">Fale comigo</a>
   </div>
 </section>""" for i, (slug, nome, oab, curto, larg, alt) in enumerate(ADVOGADOS))
-        corpo = f"""{self.faixa("ADVOGADOS")}
+        corpo = f"""{self.faixa("Advogados")}
 <div class="caixa advogados">
 {blocos}
 </div>
@@ -371,13 +395,13 @@ class Site:
 </article>""" for slug, titulo in coluna) + "\n</div>" for coluna in LIVROS)
         self.gravar("livros", f"LIVROS | {MARCA}",
                     "Livros publicados pelos advogados do escritório Toledo Niess: Direito Internacional, Eleitoral, Ambiental, Direitos Humanos, alimentos e pessoas com deficiência.",
-                    f'{self.faixa("LIVROS PUBLICADOS")}\n<div class="caixa livros">\n{colunas}\n</div>', "livros", whatsapp=True)
+                    f'{self.faixa("Livros publicados")}\n<div class="caixa livros">\n{colunas}\n</div>', "livros", whatsapp=True)
 
     def contato(self):
-        corpo = f"""{self.faixa("CONTATO")}
+        corpo = f"""{self.faixa("Contato")}
 <div class="caixa contato">
   <div>
-    <h2>CONTE COM A EXPERIÊNCIA DE NOSSA EQUIPE. ENTRE EM CONTATO AGORA MESMO.</h2>
+    <h2>Conte com a experiência de nossa equipe. Entre em contato agora mesmo.</h2>
     <div class="dados">{self.fragmento("contato/dados")}</div>
     {self.sociais("cinza")}
   </div>
@@ -391,7 +415,7 @@ class Site:
                     corpo, "contato", whatsapp=True, dados=self.organizacao())
 
     def listagem(self, caminho, titulo, descricao, atual, posts):
-        corpo = f"""{self.faixa("ARTIGOS")}
+        corpo = f"""{self.faixa("Artigos")}
 <div class="caixa blog">
 {self.barra(atual)}
 <div class="grade">
@@ -435,7 +459,7 @@ class Site:
         self.gravar("post/" + p["slug"], p["titulo"], p["descricao"], corpo, tipo="article", imagem=f"post-{p['arquivo']}.webp")
 
     def nao_encontrada(self):
-        corpo = f"""{self.faixa("PÁGINA NÃO ENCONTRADA")}
+        corpo = f"""{self.faixa("Página não encontrada")}
 <div class="caixa vazio">
   <p>O endereço que você abriu não existe ou mudou de lugar.</p>
   <a class="botao-contorno" href="{self.url()}">Ir para a página inicial</a>
