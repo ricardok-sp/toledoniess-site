@@ -9,6 +9,7 @@ import html
 import json
 import re
 import shutil
+from datetime import date
 from pathlib import Path
 from urllib.parse import quote
 
@@ -20,6 +21,9 @@ MARCA = "Toledo Niess Advocacia e Consultoria Jurídica"
 EMAIL = "advocacia@toledoniess.com.br"
 ASSUNTO = quote("Contato através do website toledoniess.com.br")
 WHATSAPP = "https://api.whatsapp.com/send?phone=5511916652932"
+TELEFONE = "+551150929141"
+ENDERECO = {"rua": "Av. Vereador José Diniz, 3300, cj. 407", "bairro": "Campo Belo", "cidade": "São Paulo", "uf": "SP"}
+SOCIAIS = ["http://www.facebook.com/toledoniess", "https://www.instagram.com/toledoniess/"]
 MAPA = "https://maps.google.com/maps?q=" + quote("Av. Vereador José Diniz, 3300 - Campo Belo, São Paulo - SP") + "&z=15&hl=pt-BR&output=embed"
 
 MENU = [("escritorio", "O ESCRITÓRIO"), ("advogados", "ADVOGADOS"), ("artigos", "ARTIGOS"), ("livros", "LIVROS"), ("contato", "CONTATO")]
@@ -53,9 +57,9 @@ AREAS = [
 ]
 
 ATUACAO = [
-    ("pessoasfsicas", "pessoas", "PARA<br>PESSOAS FÍSICAS", "icone-pessoas-preto"),
+    ("pessoasfsicas", "pessoas", "PARA<br>PESSOAS FÍSICAS", "icone-pessoas"),
     ("empresas", "empresas", "PARA<br>EMPRESAS", "icone-empresas"),
-    ("eleitoral", "eleitoral", "PARA PARTIDOS POLÍTICOS,<br>PRÉ-CANDIDATOS, CANDIDATOS E COLIGAÇÕES", "icone-eleitoral-preto"),
+    ("eleitoral", "eleitoral", "PARA PARTIDOS POLÍTICOS,<br>PRÉ-CANDIDATOS, CANDIDATOS E COLIGAÇÕES", "icone-eleitoral"),
     ("assessoria", "assessoria", "ASSESSORIA E CONCILIAÇÕES", "icone-assessoria"),
 ]
 
@@ -84,7 +88,7 @@ class Site:
         texto = (CONTENT / f"{nome}.html").read_text(encoding="utf-8")
         return texto.replace("{{base}}", self.base)
 
-    def gravar(self, caminho, titulo, descricao, corpo, ativo=None, whatsapp=False, tipo="website", imagem="og.png", arquivo=None):
+    def gravar(self, caminho, titulo, descricao, corpo, ativo=None, whatsapp=False, tipo="website", imagem="og.png", arquivo=None, dados=None):
         absoluta = self.origem + self.url(caminho)
         meta = [] if arquivo else [
             f'<meta property="og:type" content="{tipo}">',
@@ -95,6 +99,8 @@ class Site:
             f'<meta property="og:url" content="{absoluta}">',
             f'<meta property="og:image" content="{self.origem}{self.img(imagem)}">',
         ]
+        if dados:
+            meta.append('<script type="application/ld+json">' + json.dumps(dados, ensure_ascii=False).replace("</", "<\\/") + "</script>")
         if not self.indexar or arquivo:
             meta.insert(0, '<meta name="robots" content="noindex,nofollow">')
         else:
@@ -139,7 +145,7 @@ class Site:
 </main>
 {flutuante}<footer class="rodape">
   <a href="#topo"><svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true"><path d="M2 16 15 3l13 13" fill="none" stroke="currentColor" stroke-width="3"/></svg>VOLTAR AO TOPO</a>
-  <p>©2022 por Toledo Niess</p>
+  <p>©2022–{date.today().year} por Toledo Niess</p>
 </footer>
 </body>
 </html>
@@ -203,6 +209,43 @@ class Site:
   </div>
 </article>"""
 
+    def organizacao(self, com_pessoas=False):
+        """Dados estruturados (schema.org) do escritório; com_pessoas acrescenta os advogados."""
+        dados = {
+            "@context": "https://schema.org",
+            "@type": "LegalService",
+            "@id": self.origem + self.url() + "#escritorio",
+            "name": MARCA,
+            "url": self.origem + self.url(),
+            "logo": self.origem + self.img("og.png"),
+            "image": self.origem + self.img("og.png"),
+            "telephone": TELEFONE,
+            "email": EMAIL,
+            "address": {"@type": "PostalAddress", "streetAddress": ENDERECO["rua"] + " - " + ENDERECO["bairro"],
+                        "addressLocality": ENDERECO["cidade"], "addressRegion": ENDERECO["uf"], "addressCountry": "BR"},
+            "areaServed": "BR",
+            "sameAs": SOCIAIS,
+        }
+        if com_pessoas:
+            dados["employee"] = [
+                {"@type": "Person", "name": nome.split(" ", 1)[1].title().replace(" Das ", " das ").replace(" De ", " de "),
+                 "jobTitle": oab.title().replace("Oab/Sp", "OAB/SP"), "url": self.origem + self.url("advogados") + "#" + slug,
+                 "image": self.origem + self.img(slug + ".webp")}
+                for slug, nome, oab, *_ in ADVOGADOS]
+        return dados
+
+    def colapsaveis(self, fragmento):
+        """Cada <li><strong>termo</strong> - texto</li> vira um <details> com o termo como título. Texto inalterado."""
+        def item(m):
+            termo = m.group(1).strip().rstrip("-").strip()
+            texto = re.sub(r"^\s*-\s*", "", m.group(2)).strip()
+            return f'<details><summary>{termo[:1].upper() + termo[1:]}</summary><p>{texto}</p></details>'
+        saida, n = re.subn(r"<li>\s*<strong>(.*?)</strong>(.*?)</li>", item, fragmento, flags=re.S)
+        assert n and "<li>" not in saida, fragmento[:80]
+        if n == 1:
+            saida = saida.replace("<details>", "<details open>")
+        return re.sub(r"</?ul[^>]*>\n?", "", saida)
+
     # --- páginas ---
 
     def home(self):
@@ -213,6 +256,12 @@ class Site:
 </div>""" for ancora, arq, titulo, icone in ATUACAO)
         corpo = f"""<section class="hero">
   <h1><img src="{self.img("logo-cartao.webp")}" alt="{MARCA}" width="170" height="118"></h1>
+  <p class="lema">Advocacia humanizada: confiança, fidelidade e respeito</p>
+  <p class="hora">Atendimento apenas com hora marcada</p>
+  <div class="acoes">
+    <a class="botao" href="{WHATSAPP}" target="_blank" rel="noopener">Agendar pelo Whatsapp</a>
+    <a class="botao-claro" href="{self.url("contato")}">Outros contatos</a>
+  </div>
 </section>
 <section class="filosofia">
   <img src="{self.img("tn.webp")}" alt="" width="86" height="51">
@@ -222,7 +271,6 @@ class Site:
 <section class="atuacao">
   <img src="{self.img("tn.webp")}" alt="" width="86" height="51">
   <h2>ATUAÇÃO</h2>
-  <p class="chamada">Clique no item para maiores detalhes.</p>
   <div class="itens">
 {itens}
   </div>
@@ -240,14 +288,14 @@ class Site:
 </section>"""
         self.gravar("", "Advocacia | Toledo Niess Advocacia e Consultoria Jurídica | Brasil",
                     "Direito de Família, Trabalhista, Cível, Societário, Eleitoral e Sucessões. Confiança, Fidelidade e Respeito. Toledo Niess Advocacia e Serviços Jurídicos.",
-                    corpo, whatsapp=True)
+                    corpo, whatsapp=True, dados=self.organizacao())
 
     def escritorio(self):
         areas = "\n".join(f"""<section id="{ancora}" class="area">
-  <div>
+  <div class="area-titulo">
   <img src="{self.img(icone + ".webp")}" alt="" width="150" height="150" loading="lazy">
-  <h3>{titulo}</h3>
-  {self.fragmento("escritorio/" + arq)}</div>
+  <h3>{titulo}</h3></div>
+  <div class="itens-area">{self.colapsaveis(self.fragmento("escritorio/" + arq))}</div>
 </section>""" for ancora, arq, titulo, icone in AREAS)
         corpo = f"""<div class="faixa faixa-logo"><img src="{self.img("logo-horizontal.webp")}" alt="Toledo Niess Advocacia Humanizada" width="791" height="156"></div>
 <div class="caixa escritorio">
@@ -272,7 +320,7 @@ class Site:
 
     def advogados(self):
         blocos = "\n".join(f"""<section id="{slug}" class="advogado">
-  <img src="{self.img(slug + ".webp")}" alt="{curto}" width="{larg}" height="{alt}"{' loading="lazy"' if i else ''}>
+  <img src="{self.img(slug + ".webp")}" alt="{curto}" width="{larg}" height="{alt}"{' class="pequena"' if larg < 300 else ''}{' loading="lazy"' if i else ''}>
   <div>
     <h2>{nome}</h2>
     <p class="oab">{oab}</p>
@@ -287,7 +335,7 @@ class Site:
 {self.ancoras([(a[0], a[3]) for a in ADVOGADOS])}"""
         self.gravar("advogados", f"ADVOGADOS | {MARCA}",
                     "Formação e atuação de Andréa Patrícia Toledo Távora Niess Kahn, Luciana Toledo Niess de Souza, Lucy Toledo das Dores Niess e Pedro Henrique Távora Niess.",
-                    corpo, "advogados")
+                    corpo, "advogados", dados=self.organizacao(com_pessoas=True))
 
     def livros(self):
         colunas = "\n".join('<div class="coluna">\n' + "\n".join(f"""<article class="livro">
@@ -314,7 +362,7 @@ class Site:
 </div>"""
         self.gravar("contato", "CONTATO | Toledo Niess",
                     "Fale com o escritório Toledo Niess por WhatsApp, telefone ou e-mail. Av. Vereador José Diniz, 3300, cj. 407, Campo Belo, São Paulo. Atendimento com hora marcada.",
-                    corpo, "contato", whatsapp=True)
+                    corpo, "contato", whatsapp=True, dados=self.organizacao())
 
     def listagem(self, caminho, titulo, descricao, atual, posts):
         corpo = f"""{self.faixa("ARTIGOS")}
