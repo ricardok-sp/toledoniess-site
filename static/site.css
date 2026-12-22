@@ -141,6 +141,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .livro h2 { font-size: 30px; line-height: 1.47; letter-spacing: 2.4px; }
 .livro h2::after { content: ""; display: block; margin: 6px 0 14px; border-top: 2px solid #f3b95f; }
 .livro img { display: block; width: 319px; height: 349px; object-fit: cover; }
+.edicao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 16px 4px 0; font: 400 15px/1.4 var(--leve); color: var(--cinza); }
+.comprar { padding: 6px 14px; background: var(--rosa); color: #fff; text-decoration: none; white-space: nowrap; }
+.comprar:hover { background: var(--vinho); }
 .livro > div { margin: 24px 4px 0; line-height: 1.5; }
 .livro ul { padding-left: 22px; }
 

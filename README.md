@@ -26,7 +26,11 @@ Nos fragmentos, `{{base}}` vira o prefixo do site e `class="gap"` marca a linha 
 
 ## Decisões
 
-- **Textos literais**, inclusive erros de digitação do original. Corrigir é decisão do escritório.
+- **Textos do original**, com correções autorizadas por Ricardo em 22/12/2026: erros de digitação, links trocados, organizador e datas reais (ver histórico do Git). Reorganizar não muda texto: as áreas de O Escritório viram `<details>` montados pelo `build.py` a partir dos mesmos fragmentos.
+- **Linha "Atuação" dos advogados** (`FOCO` no `build.py`) é derivada do currículo e dos livros de cada um; confirmar com o escritório antes da produção.
+- **Endereços extintos** (`redirecionar` em `content/blog.json`) viram página com refresh, canonical e noindex, fora do sitemap. Hoje: a categoria duplicada `pensão-alimentícia-1`.
+- **Dados estruturados** (schema.org `LegalService` na home e no contato; advogados como `Person`).
+- **Ano do rodapé** sai do build; o workflow roda em 1º de janeiro para atualizá-lo.
 - **Mesmos caminhos do Wix** (`/post/usucapião-em-cartório`, `/artigos/categories/...`), cada um como pasta com `index.html`.
 - **noindex por meta tag**, sem bloquear no robots.txt: o buscador precisa ler a página para ver o noindex. O canonical só sai com `--indexar`.
 - **Formulário trocado** por WhatsApp, telefone e e-mail.

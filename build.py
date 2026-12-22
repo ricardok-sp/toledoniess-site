@@ -57,6 +57,16 @@ LIVROS = [
     ],
 ]
 
+# Editora, ano, ISBN e onde comprar; conferidos em 22/12/2026 (links com status 200).
+EDICAO = {
+    "ordem-publica": ("Edipro", "2019", "978-85-7283-973-0", "https://edipro.com.br/livro/ordem-publica-e-homologacao-de-decisao-estrangeira-no-brasil/", "Ver na editora"),
+    "alimentos": ("Editora RCS", "2004", None, None, None),
+    "comentarios-dudh": ("Conceito Editorial", "2011", "978-85-7874-226-3", "https://www.amazon.com.br/dp/8578742265", "Ver na Amazon"),
+    "direito-eleitoral": ("Edipro", "2016", "978-85-7283-909-9", "https://edipro.com.br/livro/direito-eleitoral/", "Ver na editora"),
+    "pessoas-portadoras": ("Editora Juarez de Oliveira", "2003", "978-85-7453-375-9", "https://www.amazon.com.br/dp/8574533750", "Ver na Amazon"),
+    "direito-ambiental": ("Embrapa", "2015", "978-85-7035-424-2", "https://www.amazon.com.br/dp/857035424X", "Ver na Amazon"),
+}
+
 AREAS = [
     ("pessoasfsicas", "pessoas", "PARA PESSOAS FÍSICAS", "icone-pessoas"),
     ("empresas", "empresas", "PARA EMPRESAS", "icone-empresas"),
@@ -242,6 +252,12 @@ class Site:
                 for slug, nome, oab, *_ in ADVOGADOS]
         return dados
 
+    def edicao(self, slug):
+        editora, ano, isbn, link, rotulo = EDICAO[slug]
+        dados = f"<span>{editora}, {ano}" + (f" · ISBN {isbn}" if isbn else "") + "</span>"
+        compra = f' <a class="comprar" href="{link}" target="_blank" rel="noopener">{rotulo}</a>' if link else ""
+        return f'<p class="edicao">{dados}{compra}</p>'
+
     def colapsaveis(self, fragmento):
         """Cada <li><strong>termo</strong> - texto</li> vira um <details> com o termo como título. Texto inalterado."""
         def item(m):
@@ -350,6 +366,7 @@ class Site:
         colunas = "\n".join('<div class="coluna">\n' + "\n".join(f"""<article class="livro">
   <h2>{titulo}</h2>
   <img src="{self.img(f"livro-{slug}.webp")}" alt="Capa do livro {titulo}" width="319" height="349" loading="lazy">
+  {self.edicao(slug)}
   <div>{self.fragmento("livros/" + slug)}</div>
 </article>""" for slug, titulo in coluna) + "\n</div>" for coluna in LIVROS)
         self.gravar("livros", f"LIVROS | {MARCA}",

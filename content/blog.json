@@ -67,10 +67,10 @@
       "titulo": "Investigação de paternidade e suas consequências",
       "resumo": "Paternidade, presunção, ação de contestação de paternidade, ação de investigação de paternidade Destinando-se a preservar a paz familiar,...",
       "descricao": "Paternidade, presunção, ação de contestação de paternidade, ação de investigação de paternidade",
-      "data": "22 de jun. de 2020",
-      "iso": "2020-06-22",
+      "data": "publicado até dez. de 2014",
+      "iso": "2014-12",
       "leitura": "2 min de leitura",
-      "atualizado": "22 de jun. de 2020",
+      "atualizado": null,
       "categorias": [
         "direito-de-família",
         "pensão-alimentícia"
@@ -86,8 +86,8 @@
       "titulo": "O direito do nascituro de receber alimentos",
       "resumo": "Para nós, o direito a alimentos precede o nascimento com vida, inclusive para ensejá-lo.",
       "descricao": "Sobre o direito do bebê de receber pensão alimentícia antes mesmo do nascimento.",
-      "data": "22 de jun. de 2020",
-      "iso": "2020-06-22",
+      "data": "publicado até dez. de 2014",
+      "iso": "2014-12",
       "leitura": "2 min de leitura",
       "atualizado": null,
       "categorias": [
@@ -105,8 +105,8 @@
       "titulo": "Homologação de sentença estrangeira",
       "resumo": "O Processo de Homologação A natureza do processo de homologação da sentença estrangeira é jurisdicional, e aquele que provoca a atividade...",
       "descricao": "Sobre os processos de Homologação e de Execução da sentença estrangeira.",
-      "data": "22 de jun. de 2020",
-      "iso": "2020-06-22",
+      "data": "publicado até dez. de 2014",
+      "iso": "2014-12",
       "leitura": "6 min de leitura",
       "atualizado": null,
       "categorias": [
@@ -120,8 +120,8 @@
       "titulo": "A prisão civil do devedor de alimentos",
       "resumo": "Na medida especial de execução prevista no art. 911, do Código de Processo Civil, o juiz manda citar o devedor de alimentos para, em três...",
       "descricao": "Quem não paga a pensão alimentícia está sujeito à prisão. Entenda.",
-      "data": "22 de jun. de 2020",
-      "iso": "2020-06-22",
+      "data": "publicado até dez. de 2014",
+      "iso": "2014-12",
       "leitura": "6 min de leitura",
       "atualizado": null,
       "categorias": [
@@ -139,8 +139,8 @@
       "titulo": "Empregada Gestante",
       "resumo": "O legislador ao proteger a empregada gestante, procurou atingir duas finalidades precípuas: por um lado, proteger o trabalho da mulher, e...",
       "descricao": "Entenda os direitos da empregada gestante",
-      "data": "22 de jun. de 2020",
-      "iso": "2020-06-22",
+      "data": "publicado até dez. de 2014",
+      "iso": "2014-12",
       "leitura": "7 min de leitura",
       "atualizado": null,
       "categorias": [
@@ -157,8 +157,8 @@
       "titulo": "A descoberta da gravidez após o término do contrato de trabalho",
       "resumo": "Direitos poderão permanecer após término do contrato de trabalho Em outubro de 2018, por 8 votos a 1, o Plenário do Supremo Tribunal...",
       "descricao": "Gravidez: Direitos poderão permanecer após término do contrato de trabalho",
-      "data": "22 de jun. de 2020",
-      "iso": "2020-06-22",
+      "data": "publicado até dez. de 2014",
+      "iso": "2014-12",
       "leitura": "4 min de leitura",
       "atualizado": null,
       "categorias": [
@@ -172,5 +172,6 @@
   ],
   "redirecionar": {
     "artigos/categories/pensão-alimentícia-1": "artigos/categories/pensão-alimentícia"
-  }
+  },
+  "_datas": "22/06/2020 é a data da migração para o Wix. Os 6 posts com iso 2014-12 já tinham título listado no site anterior em 18/12/2014 (web.archive.org/web/20141218184108/http://toledoniess.com.br/); a data real pode ser anterior. Usucapião (17/08/2020) e Revisão (22/06/2020) só têm a data do Wix."
 }
