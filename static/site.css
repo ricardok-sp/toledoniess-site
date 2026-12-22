@@ -116,6 +116,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .advogado:nth-child(even) > div { grid-column: 2; }
 .advogado h2 { font-size: 20px; color: #371515; }
 .oab { font-size: 20px; font-weight: 700; line-height: 1.4; color: var(--rosa); }
+.foco { max-width: 384px; margin-top: 14px; font: 500 18px/1.45 var(--leve); color: var(--vinho); }
+.foco strong { color: var(--rosa); }
 .curriculo { max-width: 384px; margin: 35px 0 30px; line-height: 1.2; }
 .curriculo ul { padding-left: 21px; }
 .curriculo .gap, .curriculo strong { color: var(--rosa); }

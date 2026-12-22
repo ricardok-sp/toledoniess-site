@@ -35,6 +35,14 @@ ADVOGADOS = [
     ("pedro-niess", "DR. PEDRO HENRIQUE TÁVORA NIESS", "SÓCIO - OAB/SP 33.697", "Dr. Pedro Niess", 920, 1320),
 ]
 
+# Uma linha por advogado: áreas tiradas do próprio currículo e dos livros de cada um.
+FOCO = {
+    "andrea-kahn": "Direito Internacional, de Família, Eleitoral e das Pessoas com Deficiência",
+    "luciana-souza": "Direito Internacional, Eleitoral, Ambiental e das Pessoas com Deficiência",
+    "lucy-niess": "Direito do Trabalho, Civil e Empresarial",
+    "pedro-niess": "Direito Eleitoral, Civil e Processual Civil",
+}
+
 # Colunas da página de livros, na ordem do original.
 LIVROS = [
     [
@@ -324,6 +332,7 @@ class Site:
   <div>
     <h2>{nome}</h2>
     <p class="oab">{oab}</p>
+    <p class="foco"><strong>Atuação:</strong> {FOCO[slug]}</p>
     <div class="curriculo">{self.fragmento("advogados/" + slug)}</div>
     <a class="botao" href="{self.url("contato")}">FALE COMIGO</a>
   </div>
@@ -416,6 +425,20 @@ class Site:
 </div>"""
         self.gravar("", f"Página não encontrada | {MARCA}", "O endereço que você abriu não existe ou mudou de lugar.", corpo, arquivo="404.html")
 
+    def redirecionamentos(self):
+        """Endereços antigos que deixaram de existir; fora do sitemap."""
+        for velho, novo in BLOG.get("redirecionar", {}).items():
+            destino = self.url(novo)
+            pasta = SAIDA / velho
+            pasta.mkdir(parents=True, exist_ok=True)
+            with open(pasta / "index.html", "w", encoding="utf-8", newline="\n") as f:
+                f.write(f'''<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Página movida</title>
+<meta name="robots" content="noindex"><link rel="canonical" href="{self.origem}{destino}">
+<meta http-equiv="refresh" content="0; url={destino}"></head>
+<body><p>Esta página mudou para <a href="{destino}">{destino}</a>.</p></body></html>
+''')
+
     def sitemap(self):
         linhas = "\n".join(f"  <url><loc>{self.origem}{self.url(c)}</loc></url>" for c in self.caminhos)
         with open(SAIDA / "sitemap.xml", "w", encoding="utf-8", newline="\n") as f:
@@ -440,6 +463,7 @@ class Site:
         for p in BLOG["posts"]:
             self.post(p)
         self.nao_encontrada()
+        self.redirecionamentos()
         self.sitemap()
         sobra = [f for f in SAIDA.rglob("*.html") if re.search(r"\{\{|wixsite|wixstatic|parastorage", f.read_text(encoding="utf-8"))]
         assert not sobra, sobra
