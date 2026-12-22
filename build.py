@@ -104,6 +104,31 @@ ATUACAO = [
     ("assessoria", "assessoria", "Assessoria e conciliações", "icone-assessoria"),
 ]
 
+# Páginas por assunto (/areas/<slug>/), montadas só com os itens de O Escritório (fragmento, termo).
+# Advogados pela linha "Atuação" (FOCO) de cada um; livros e categorias de artigos ligados ao assunto.
+ASSUNTOS = [
+    ("familia-e-sucessoes", "Família e Sucessões", "Advogados de Família e Sucessões em São Paulo",
+     [("pessoas", "família"), ("pessoas", "sucessões")],
+     ["andrea-kahn"], ["alimentos"], ["direito-de-família", "pensão-alimentícia"]),
+    ("direito-internacional", "Direito Internacional", "Direito Internacional e sentença estrangeira em SP",
+     [("pessoas", "internacional")],
+     ["andrea-kahn", "luciana-souza"], ["ordem-publica", "comentarios-dudh"], ["direito-internacional"]),
+    ("direito-eleitoral", "Direito Eleitoral", "Advogados de Direito Eleitoral em São Paulo",
+     [("eleitoral", "eleitoral")],
+     ["andrea-kahn", "luciana-souza", "pedro-niess"], ["direito-eleitoral"], []),
+    ("direito-do-trabalho", "Direito do Trabalho", "Advogados de Direito do Trabalho em São Paulo",
+     [("pessoas", "trabalhista"), ("empresas", "trabalhista")],
+     ["lucy-niess"], [], ["direito-do-trabalho", "gestante"]),
+    ("pessoas-com-deficiencia", "Direitos das Pessoas com Deficiência", "Direitos da pessoa com deficiência: advogados em SP",
+     [("pessoas", "pessoas com deficiência"), ("empresas", "pessoas com deficiência")],
+     ["andrea-kahn", "luciana-souza"], ["pessoas-portadoras"], []),
+    ("civil-e-imobiliario", "Direito Civil e Imobiliário", "Advogados de Direito Civil e Imobiliário em São Paulo",
+     [("pessoas", "cível"), ("pessoas", "imobiliário"), ("pessoas", "consumidor"), ("empresas", "cível"), ("empresas", "empresarial")],
+     ["lucy-niess", "pedro-niess"], [], ["direito-imobiliário"]),
+]
+PUBLICO = {"pessoas": "para pessoas físicas", "empresas": "para empresas", "eleitoral": "", "assessoria": ""}
+ASSUNTO_DO_ITEM = {(arq, termo): slug for slug, _, _, itens, *_ in ASSUNTOS for arq, termo in itens}
+
 BLOG = json.loads((CONTENT / "blog.json").read_text(encoding="utf-8"))
 POSTS = {p["slug"]: p for p in BLOG["posts"]}
 CATEGORIAS = {c["slug"]: c["nome"] for c in BLOG["categorias"]}
@@ -302,12 +327,22 @@ class Site:
         compra = f' <a class="comprar" href="{link}" target="_blank" rel="noopener">{rotulo}</a>' if link else ""
         return f'<p class="edicao">{dados}{compra}</p>'
 
-    def colapsaveis(self, fragmento):
-        """Cada <li><strong>termo</strong> - texto</li> vira um <details> com o termo como título. Texto inalterado."""
+    def itens(self, arq):
+        """Itens (termo, texto) de um fragmento de O Escritório, na ordem; mesmo recorte do colapsaveis."""
+        fragmento = self.fragmento("escritorio/" + arq)
+        return [(m.group(1).strip().rstrip("-").strip(), re.sub(r"^\s*-\s*", "", m.group(2)).strip())
+                for m in re.finditer(r"<li>\s*<strong>(.*?)</strong>(.*?)</li>", fragmento, re.S)]
+
+    def colapsaveis(self, fragmento, arq=None):
+        """Cada <li><strong>termo</strong> - texto</li> vira um <details> com o termo como título. Texto inalterado.
+        Com arq, o item que tem página por assunto ganha um link para ela."""
+        nomes = {s: n for s, n, *_ in ASSUNTOS}
         def item(m):
             termo = m.group(1).strip().rstrip("-").strip()
             texto = re.sub(r"^\s*-\s*", "", m.group(2)).strip()
-            return f'<details><summary>{termo[:1].upper() + termo[1:]}</summary><p>{texto}</p></details>'
+            slug = ASSUNTO_DO_ITEM.get((arq, termo))
+            mais = f'<p class="mais"><a href="{self.url("areas/" + slug)}">Página de {nomes[slug]}</a></p>' if slug else ""
+            return f'<details><summary>{termo[:1].upper() + termo[1:]}</summary><p>{texto}</p>{mais}</details>'
         saida, n = re.subn(r"<li>\s*<strong>(.*?)</strong>(.*?)</li>", item, fragmento, flags=re.S)
         assert n and "<li>" not in saida, fragmento[:80]
         if n == 1:
@@ -363,7 +398,7 @@ class Site:
   <div class="area-titulo">
   <img src="{self.img(icone + ".webp")}" alt="" width="150" height="150" loading="lazy">
   <h3>{titulo}</h3></div>
-  <div class="itens-area">{self.colapsaveis(self.fragmento("escritorio/" + arq))}</div>
+  <div class="itens-area">{self.colapsaveis(self.fragmento("escritorio/" + arq), arq)}</div>
 </section>""" for ancora, arq, titulo, icone in AREAS)
         corpo = f"""<div class="faixa faixa-logo"><img src="{self.img("logo-horizontal.webp")}" alt="Toledo Niess Advocacia Humanizada" width="791" height="156"></div>
 <div class="caixa escritorio">
@@ -408,7 +443,7 @@ class Site:
                     corpo, "advogados", dados=self.organizacao(com_pessoas=True))
 
     def livros(self):
-        colunas = "\n".join('<div class="coluna">\n' + "\n".join(f"""<article class="livro">
+        colunas = "\n".join('<div class="coluna">\n' + "\n".join(f"""<article class="livro" id="{slug}">
   <h2>{titulo}</h2>
   <img src="{self.img(f"livro-{slug}.webp")}" alt="Capa do livro {titulo}" width="319" height="349" loading="lazy">
   {self.edicao(slug)}
@@ -417,6 +452,50 @@ class Site:
         self.gravar("livros", "Livros de Direito publicados pelos advogados | Toledo Niess",
                     "Livros publicados pelos advogados do escritório Toledo Niess: Direito Internacional, Eleitoral, Ambiental, Direitos Humanos, alimentos e pessoas com deficiência.",
                     f'{self.faixa("Livros publicados")}\n<div class="caixa livros">\n{colunas}\n</div>', "livros", whatsapp=True)
+
+    def assunto(self, slug, nome, titulo, itens, advogados, livros, categorias):
+        textos = {arq: dict(self.itens(arq)) for arq in {a for a, _ in itens}}
+        blocos = []
+        for arq, termo in itens:
+            texto = textos[arq][termo]  # KeyError aqui = item de ASSUNTOS que não existe em O Escritório
+            rotulo = (termo[:1].upper() + termo[1:] + (" " + PUBLICO[arq] if PUBLICO[arq] else "")).strip()
+            blocos.append(f'<section class="item-assunto">\n  <h2>{rotulo}</h2>\n  <p>{texto[:1].upper() + texto[1:]}</p>\n</section>')
+        pessoas = {a[0]: a for a in ADVOGADOS}
+        quem = "\n".join(f'  <li><a href="{self.url("advogados")}#{s}">{pessoas[s][1]}</a> <span>{pessoas[s][2]}</span></li>' for s in advogados)
+        titulos_livros = {s: t for coluna in LIVROS for s, t in coluna}
+        lista_livros = "\n".join(f'  <li><a href="{self.url("livros")}#{s}">{titulos_livros[s]}</a></li>' for s in livros)
+        posts = [p for p in BLOG["posts"] if set(p["categorias"]) & set(categorias)]
+        lista_posts = "\n".join(f'  <li><a href="{self.url("post/" + p["slug"])}">{esc(p["titulo"])}</a></li>' for p in posts)
+        extras = ""
+        if lista_livros:
+            extras += f'<section class="ligados"><h2>Livros</h2><ul>\n{lista_livros}\n</ul></section>\n'
+        if lista_posts:
+            extras += f'<section class="ligados"><h2>Artigos</h2><ul>\n{lista_posts}\n</ul></section>\n'
+        corpo = f"""{self.faixa(nome)}
+<div class="caixa assunto">
+{chr(10).join(blocos)}
+<section class="ligados"><h2>Quem atende</h2><ul>
+{quem}
+</ul></section>
+{extras}<div class="acoes-assunto">
+  <a class="botao" href="{WHATSAPP}" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
+  <a class="botao-contorno" href="{self.url("escritorio")}">Todas as áreas de atuação</a>
+</div>
+</div>"""
+        primeiro = re.sub(r"<[^>]+>", "", textos[itens[0][0]][itens[0][1]])
+        descricao = f"{nome} no escritório Toledo Niess, Campo Belo, São Paulo: {primeiro}"
+        if len(descricao) > 158:
+            descricao = descricao[:155].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+        dados = {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            "name": nome,
+            "serviceType": nome,
+            "url": self.origem + self.url("areas/" + slug),
+            "provider": {"@id": self.origem + self.url() + "#escritorio", "@type": "LegalService", "name": MARCA},
+            "areaServed": {"@type": "City", "name": "São Paulo"},
+        }
+        self.gravar("areas/" + slug, f"{titulo} | Toledo Niess", descricao, corpo, "escritorio", whatsapp=True, dados=dados)
 
     def contato(self):
         corpo = f"""{self.faixa("Contato")}
@@ -518,6 +597,8 @@ class Site:
         shutil.copytree(RAIZ / "static", SAIDA)
         self.home()
         self.escritorio()
+        for a in ASSUNTOS:
+            self.assunto(*a)
         self.advogados()
         self.livros()
         self.contato()

@@ -118,6 +118,15 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .itens-area summary:hover { color: var(--rosa); }
 .itens-area details p { padding: 0 4px 16px; }
 
+/* páginas por assunto */
+.assunto { display: grid; gap: 44px; max-width: 760px; padding: 60px 0 80px; }
+.assunto h2 { margin-bottom: 12px; font-size: 26px; color: var(--rosa); }
+.assunto p { line-height: 1.75; }
+.ligados ul { display: grid; gap: 8px; padding-left: 20px; }
+.ligados span { color: var(--rosa); font-size: 15px; }
+.acoes-assunto { display: flex; flex-wrap: wrap; gap: 14px; }
+.itens-area .mais { padding-top: 0; font-size: 15px; }
+
 /* advogados */
 .advogados { padding: 75px 0 60px; }
 .advogado { display: grid; grid-template-columns: 1fr 460px; gap: 29px; align-items: start; padding-bottom: 60px; scroll-margin-top: 20px; }
