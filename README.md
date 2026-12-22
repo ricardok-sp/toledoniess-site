@@ -35,5 +35,5 @@ Nos fragmentos, `{{base}}` vira o prefixo do site e `class="gap"` marca a linha 
 - **Mesmos caminhos do Wix** (`/post/usucapião-em-cartório`, `/artigos/categories/...`), cada um como pasta com `index.html`.
 - **noindex por meta tag**, sem bloquear no robots.txt: o buscador precisa ler a página para ver o noindex. O canonical só sai com `--indexar`.
 - **Formulário trocado** por WhatsApp, telefone e e-mail.
-- **Fontes**: Anton (a mesma do original) e Barlow, ambas OFL, em `static/fonts/`. A Barlow substitui a DIN Next, que é licenciada.
+- **Fontes**: Cormorant Garamond (títulos) e Source Sans 3 (texto), ambas OFL e variáveis, em `static/fonts/` (22/12/2026). Substituíram Anton e Barlow (herdadas do Wix) por uma leitura mais leve, coerente com "advocacia humanizada".
 - **Mapa**: incorporação do Google Maps, sem chave de API.

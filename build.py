@@ -141,7 +141,7 @@ class Site:
 <meta name="description" content="{esc(descricao)}">
 {chr(10).join(meta)}
 <link rel="icon" type="image/png" href="{self.img("favicon.png")}">
-<link rel="preload" href="{self.base}fonts/anton-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{self.base}fonts/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{self.base}site.css">
 <script src="{self.base}site.js" defer></script>
 </head>
