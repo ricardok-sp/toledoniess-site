@@ -35,5 +35,5 @@ Nos fragmentos, `{{base}}` vira o prefixo do site e `class="gap"` marca a linha 
 - **Mesmos caminhos do Wix** (`/post/usucapião-em-cartório`, `/artigos/categories/...`), cada um como pasta com `index.html`.
 - **noindex por meta tag**, sem bloquear no robots.txt: o buscador precisa ler a página para ver o noindex. O canonical só sai com `--indexar`.
 - **Formulário trocado** por WhatsApp, telefone e e-mail.
-- **Fontes**: Cormorant Garamond (títulos) e Source Sans 3 (texto), ambas OFL e variáveis, em `static/fonts/` (22/12/2026). Substituíram Anton e Barlow (herdadas do Wix) por uma leitura mais leve, coerente com "advocacia humanizada".
+- **Fontes**: Jost (títulos) e Source Sans 3 (texto), ambas OFL e variáveis, em `static/fonts/` (22/12/2026). Substituíram Anton e Barlow (herdadas do Wix) por uma leitura mais leve, coerente com "advocacia humanizada"; a Jost é da família geométrica do "TOLEDO NIESS" do logo. A Cormorant Garamond foi testada e recusada (fina e solene demais).
 - **Mapa**: incorporação do Google Maps, sem chave de API.

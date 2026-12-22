@@ -1,4 +1,4 @@
-@font-face { font-family: "Cormorant Garamond"; font-weight: 300 700; src: url(fonts/cormorant-garamond.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Jost; font-weight: 300 600; src: url(fonts/jost.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Source Sans 3"; font-weight: 200 900; src: url(fonts/source-sans-3.woff2) format("woff2"); font-display: swap; }
 
 :root {
@@ -10,7 +10,7 @@
   --linha: #e4dcda;
   --rodape: #e9e2e0;
   --texto: "Source Sans 3", "Segoe UI", Arial, sans-serif;
-  --titulo: "Cormorant Garamond", Georgia, serif;
+  --titulo: Jost, "Century Gothic", Futura, sans-serif;
   --leve: var(--texto);
   --raio: 4px;
   --tempo: .2s ease;
@@ -22,8 +22,8 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 17px/1.65 var(--texto); color: var(--cinza); background: #fff; overflow-wrap: break-word; }
 img { max-width: 100%; height: auto; }
 h1, h2, h3, p, ul { margin: 0; }
-h1, h2, h3 { font-family: var(--titulo); font-weight: 600; line-height: 1.2; font-variant-numeric: lining-nums; }
-h1, h2 { font-size: 44px; line-height: 1.3; letter-spacing: .06em; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 500; line-height: 1.2; }
+h1, h2 { font-size: 40px; line-height: 1.3; letter-spacing: .08em; }
 strong { font-weight: 600; }
 /* links no meio do texto: cor e sublinhado fino em vez de negrito sublinhado */
 main p a, main li a, main details a { color: var(--vinho); text-decoration: underline 1px; text-decoration-color: rgba(109, 42, 41, .35); text-underline-offset: 3px; }
@@ -54,7 +54,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 
 /* home */
 .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: 520px; padding: 72px 20px; background: linear-gradient(rgba(70, 32, 31, .55), rgba(70, 32, 31, .55)), url(img/hero.webp) center / cover; color: #fff; text-align: center; }
-.lema { max-width: 640px; margin-top: 30px; font: 500 40px/1.2 var(--titulo); text-wrap: balance; }
+.lema { max-width: 680px; margin-top: 30px; font: 400 36px/1.25 var(--titulo); text-wrap: balance; }
 .hora { font: 400 14px/1.4 var(--leve); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .78); }
 .acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 22px; }
 .hero .botao { border-color: #fff; background: #fff; color: var(--vinho); }
@@ -72,7 +72,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .item { color: var(--rosa); }
 .item a { text-decoration: none; }
 .item img { display: block; margin: 0 auto 34px; }
-.item h3 { font-size: 26px; letter-spacing: .04em; text-wrap: balance; }
+.item h3 { font-size: 22px; letter-spacing: .06em; text-wrap: balance; }
 .item a:hover h3 { color: var(--vinho); }
 .item .texto { margin-top: 18px; font-size: 18px; line-height: 1.5; color: var(--cinza); }
 .item .gap { margin-top: 1.2em; }
@@ -99,7 +99,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .escritorio .linha + .linha, .escritorio .area + .linha { padding-top: 60px; border-top: 1px solid var(--rosa); }
 .escritorio section:last-child { padding-bottom: 0; }
 .escritorio p, .escritorio li { line-height: 1.7; }
-.escritorio .linha h1, .escritorio .linha h2 { font-size: 58px; line-height: 1.15; color: var(--rosa); }
+.escritorio .linha h1, .escritorio .linha h2 { font-size: 46px; line-height: 1.15; color: var(--rosa); }
 .escritorio .linha .sub { margin-top: 18px; font-size: 20px; font-weight: 600; line-height: 1.4; text-align: left; }
 .escritorio .area { padding-bottom: 40px; }
 .area-titulo { align-self: start; text-align: center; }
@@ -124,7 +124,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .advogado:nth-child(even) { grid-template-columns: 460px 1fr; }
 .advogado:nth-child(even) > img { grid-column: 1; }
 .advogado:nth-child(even) > div { grid-column: 2; }
-.advogado h2 { font-size: 24px; letter-spacing: .03em; color: var(--escuro); }
+.advogado h2 { font-size: 21px; letter-spacing: .04em; color: var(--escuro); }
 .oab { font-size: 18px; font-weight: 600; letter-spacing: .03em; line-height: 1.4; color: var(--rosa); }
 .foco { max-width: 384px; margin-top: 14px; font: 500 18px/1.45 var(--leve); color: var(--vinho); }
 .foco strong { color: var(--rosa); }
@@ -148,7 +148,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .livros { display: grid; grid-template-columns: 361px 361px; gap: 25px; justify-content: center; align-items: start; padding: 60px 0 100px; }
 .coluna { display: grid; gap: 25px; }
 .livro { padding: 22px 21px 40px; color: var(--cinza); border: 1px solid var(--linha); }
-.livro h2 { font-size: 28px; line-height: 1.35; letter-spacing: .03em; color: var(--escuro); }
+.livro h2 { font-size: 24px; line-height: 1.35; letter-spacing: .01em; color: var(--escuro); }
 .livro h2::after { content: ""; display: block; margin: 6px 0 14px; border-top: 1px solid var(--rosa); }
 .livro img { display: block; width: 319px; height: 349px; object-fit: cover; }
 .edicao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin: 16px 4px 0; font: 400 15px/1.4 var(--leve); color: var(--cinza); }
@@ -171,7 +171,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .cartao { font-family: var(--leve); color: var(--cinza); }
 .cartao > a img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .cartao > div { height: calc(100% - 218px); padding: 28px 24px 24px; }
-.cartao h2, .cartao h3 { margin-bottom: 10px; font-size: 26px; line-height: 1.2; letter-spacing: 0; }
+.cartao h2, .cartao h3 { margin-bottom: 10px; font-size: 22px; line-height: 1.2; letter-spacing: 0; }
 .cartao h2 a, .cartao h3 a { text-decoration: none; }
 .cartao h2 a:hover, .cartao h3 a:hover { color: var(--rosa); }
 .cartao > div > p:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; line-height: 1.5; }
@@ -187,7 +187,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .post .autor { font-size: 14px; }
 .post .autor span { display: inline; }
 .post .autor span + span::before { content: "• "; }
-.post h1 { margin: 24px 0 20px; font-size: 44px; line-height: 1.15; letter-spacing: 0; color: var(--escuro); }
+.post h1 { margin: 24px 0 20px; font-size: 38px; line-height: 1.15; letter-spacing: 0; color: var(--escuro); }
 .atualizado { margin-bottom: 30px; font-weight: 300; }
 .corpo { font-size: 18px; line-height: 1.5; }
 .corpo .gap { margin-top: 27px; }
@@ -202,7 +202,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 
 /* contato */
 .contato { display: grid; grid-template-columns: 1fr 460px; gap: 40px; padding: 77px 0 5px; }
-.contato h2 { max-width: 353px; margin-bottom: 55px; font-size: 34px; line-height: 1.3; letter-spacing: .04em; color: var(--rosa); }
+.contato h2 { max-width: 353px; margin-bottom: 55px; font-size: 30px; line-height: 1.3; letter-spacing: .04em; color: var(--rosa); }
 .contato .dados p:first-child, .contato .dados .gap { color: var(--rosa); }
 .contato .sociais { margin: 45px 0 0 -8px; }
 .contato iframe { display: block; width: 100%; margin-bottom: 60px; border: 0; background: #e5e3df; }
@@ -246,10 +246,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 }
 
 @media (max-width: 600px) {
-  h1, h2 { font-size: 34px; }
+  h1, h2 { font-size: 30px; letter-spacing: .05em; }
   .faixa { min-height: 210px; gap: 18px; }
   .hero { min-height: 0; padding: 40px 20px 44px; }
-  .lema { font-size: 30px; }
+  .lema { font-size: 27px; }
   .hora { font-size: 15px; }
   .whats { right: 12px; bottom: 16px; }
   .whats img { width: 46px; height: 46px; }
@@ -257,7 +257,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
   .item img { margin-bottom: 16px; width: 120px; }
   .item .texto { margin-top: 12px; font-size: 18px; }
   .escritorio, .advogados, .contato, .blog { padding-top: 45px; }
-  .escritorio .linha h1, .escritorio .linha h2 { font-size: 40px; }
+  .escritorio .linha h1, .escritorio .linha h2 { font-size: 34px; }
   .escritorio p, .escritorio li, .filosofia p { text-align: left; }
   .escritorio section { padding-bottom: 45px; }
   .escritorio .linha + .linha, .escritorio .area + .linha { padding-top: 45px; }
