@@ -129,7 +129,7 @@ class Site:
         texto = (CONTENT / f"{nome}.html").read_text(encoding="utf-8")
         return texto.replace("{{base}}", self.base)
 
-    def gravar(self, caminho, titulo, descricao, corpo, ativo=None, whatsapp=False, tipo="website", imagem="og.png", arquivo=None, dados=None):
+    def gravar(self, caminho, titulo, descricao, corpo, ativo=None, whatsapp=False, tipo="website", imagem="og.jpg", arquivo=None, dados=None):
         absoluta = self.origem + self.url(caminho)
         meta = [] if arquivo else [
             f'<meta property="og:type" content="{tipo}">',
@@ -259,11 +259,16 @@ class Site:
             "name": MARCA,
             "url": self.origem + self.url(),
             "logo": self.origem + self.img("og.png"),
-            "image": self.origem + self.img("og.png"),
+            "image": self.origem + self.img("og.jpg"),
             "telephone": TELEFONE,
             "email": EMAIL,
             "address": {"@type": "PostalAddress", "streetAddress": ENDERECO["rua"] + " - " + ENDERECO["bairro"],
                         "addressLocality": ENDERECO["cidade"], "addressRegion": ENDERECO["uf"], "addressCountry": "BR"},
+            "description": "Escritório familiar de advocacia e consultoria jurídica no Campo Belo, São Paulo. Atendimento somente com hora marcada.",
+            "hasMap": "https://www.google.com/maps/search/?api=1&query=" + quote(MARCA + ", " + ENDERECO["rua"] + ", São Paulo"),
+            "knowsAbout": ["Direito de Família", "Sucessões", "Direito Internacional", "Homologação de sentença estrangeira",
+                           "Direito Eleitoral", "Direito do Trabalho", "Direito Civil", "Direito Imobiliário",
+                           "Direito do Consumidor", "Direito Previdenciário", "Direitos das Pessoas com Deficiência", "Conciliação"],
             "areaServed": "BR",
             "sameAs": SOCIAIS,
         }
@@ -274,6 +279,22 @@ class Site:
                  "image": self.origem + self.img(slug + ".webp")}
                 for slug, nome, oab, *_ in ADVOGADOS]
         return dados
+
+    def artigo(self, p):
+        """Dados estruturados (schema.org Article) de um post; autor e editor são o escritório."""
+        escritorio = {"@id": self.origem + self.url() + "#escritorio"}
+        return {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": p["titulo"],
+            "description": p["descricao"],
+            "datePublished": p["iso"],
+            "image": self.origem + self.img(f"post-{p['arquivo']}.webp"),
+            "mainEntityOfPage": self.origem + self.url("post/" + p["slug"]),
+            "author": {"@type": "Organization", "name": MARCA, **escritorio},
+            "publisher": {"@type": "Organization", "name": MARCA, "logo": self.origem + self.img("og.png"), **escritorio},
+            "inLanguage": "pt-BR",
+        }
 
     def edicao(self, slug):
         editora, ano, isbn, link, rotulo = EDICAO[slug]
@@ -333,8 +354,8 @@ class Site:
     {self.sociais("branco")}
   </div>
 </section>"""
-        self.gravar("", "Advocacia | Toledo Niess Advocacia e Consultoria Jurídica | Brasil",
-                    "Direito de Família, Trabalhista, Cível, Societário, Eleitoral e Sucessões. Confiança, Fidelidade e Respeito. Toledo Niess Advocacia e Serviços Jurídicos.",
+        self.gravar("", "Toledo Niess Advocacia | Família, Internacional e Eleitoral em SP",
+                    "Escritório familiar no Campo Belo, São Paulo: Família e Sucessões, Internacional, Eleitoral, Trabalhista e Pessoas com Deficiência. Atendimento com hora marcada.",
                     corpo, whatsapp=True, dados=self.organizacao())
 
     def escritorio(self):
@@ -361,7 +382,7 @@ class Site:
 </section>
 </div>
 {self.ancoras([("o-escritorio", "O Escritório"), ("pessoasfsicas", "Pessoas Físicas"), ("empresas", "Empresas"), ("eleitoral", "Eleitoral"), ("assessoria", "Assessoria"), ("satisfacao", "Satisfação")])}"""
-        self.gravar("escritorio", f"O ESCRITÓRIO | {MARCA}",
+        self.gravar("escritorio", "Áreas de atuação: Família, Internacional e Eleitoral | Toledo Niess",
                     "Conheça o escritório Toledo Niess e suas áreas de atuação para pessoas físicas, empresas, partidos e candidatos, além de assessoria e conciliação.",
                     corpo, "escritorio")
 
@@ -382,7 +403,7 @@ class Site:
 {blocos}
 </div>
 {self.ancoras([(a[0], a[3]) for a in ADVOGADOS])}"""
-        self.gravar("advogados", f"ADVOGADOS | {MARCA}",
+        self.gravar("advogados", "Advogados: Andréa Kahn, Luciana Souza, Lucy e Pedro Niess",
                     "Formação e atuação de Andréa Patrícia Toledo Távora Niess Kahn, Luciana Toledo Niess de Souza, Lucy Toledo das Dores Niess e Pedro Henrique Távora Niess.",
                     corpo, "advogados", dados=self.organizacao(com_pessoas=True))
 
@@ -393,7 +414,7 @@ class Site:
   {self.edicao(slug)}
   <div>{self.fragmento("livros/" + slug)}</div>
 </article>""" for slug, titulo in coluna) + "\n</div>" for coluna in LIVROS)
-        self.gravar("livros", f"LIVROS | {MARCA}",
+        self.gravar("livros", "Livros de Direito publicados pelos advogados | Toledo Niess",
                     "Livros publicados pelos advogados do escritório Toledo Niess: Direito Internacional, Eleitoral, Ambiental, Direitos Humanos, alimentos e pessoas com deficiência.",
                     f'{self.faixa("Livros publicados")}\n<div class="caixa livros">\n{colunas}\n</div>', "livros", whatsapp=True)
 
@@ -410,7 +431,7 @@ class Site:
     {self.canais()}
   </div>
 </div>"""
-        self.gravar("contato", "CONTATO | Toledo Niess",
+        self.gravar("contato", "Contato: advogados no Campo Belo, São Paulo | Toledo Niess",
                     "Fale com o escritório Toledo Niess por WhatsApp, telefone ou e-mail. Av. Vereador José Diniz, 3300, cj. 407, Campo Belo, São Paulo. Atendimento com hora marcada.",
                     corpo, "contato", whatsapp=True, dados=self.organizacao())
 
@@ -456,7 +477,7 @@ class Site:
 </article>
 {recentes}
 </div>"""
-        self.gravar("post/" + p["slug"], p["titulo"], p["descricao"], corpo, tipo="article", imagem=f"post-{p['arquivo']}.webp")
+        self.gravar("post/" + p["slug"], f"{p['titulo']} | Toledo Niess", p["descricao"], corpo, tipo="article", imagem=f"post-{p['arquivo']}.webp", dados=self.artigo(p))
 
     def nao_encontrada(self):
         corpo = f"""{self.faixa("Página não encontrada")}
@@ -485,6 +506,12 @@ class Site:
         with open(SAIDA / "sitemap.xml", "w", encoding="utf-8", newline="\n") as f:
             f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{linhas}\n</urlset>\n')
 
+    def robots(self):
+        linhas = ["User-agent: *", "Allow: /"]
+        if self.indexar:
+            linhas.append(f"Sitemap: {self.origem}{self.url()}sitemap.xml")
+        (SAIDA / "robots.txt").write_text("\n".join(linhas) + "\n", encoding="utf-8")
+
     def gerar(self):
         if SAIDA.exists():
             shutil.rmtree(SAIDA)
@@ -494,18 +521,19 @@ class Site:
         self.advogados()
         self.livros()
         self.contato()
-        self.listagem("artigos", f"ARTIGOS | {MARCA}",
+        self.listagem("artigos", "Artigos de Direito de Família, Trabalho e Internacional | Toledo Niess",
                       "Artigos do escritório Toledo Niess sobre Direito de Família, do Trabalho, Imobiliário e Internacional.",
                       "", BLOG["posts"])
         for slug, nome in CATEGORIAS.items():
             posts = [p for p in BLOG["posts"] if slug in p["categorias"]]
-            self.listagem(f"artigos/categories/{slug}", nome,
+            self.listagem(f"artigos/categories/{slug}", f"{nome}: artigos | Toledo Niess",
                           f"{nome}: artigos do escritório Toledo Niess. " + "; ".join(p["titulo"] for p in posts) + ".", slug, posts)
         for p in BLOG["posts"]:
             self.post(p)
         self.nao_encontrada()
         self.redirecionamentos()
         self.sitemap()
+        self.robots()
         sobra = [f for f in SAIDA.rglob("*.html") if re.search(r"\{\{|wixsite|wixstatic|parastorage", f.read_text(encoding="utf-8"))]
         assert not sobra, sobra
         print(f"{len(self.caminhos)} páginas + 404 em {SAIDA} (base {self.base}, {'indexável' if self.indexar else 'noindex'})")

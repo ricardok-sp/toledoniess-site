@@ -30,7 +30,8 @@ Nos fragmentos, `{{base}}` vira o prefixo do site e `class="gap"` marca a linha 
 - **Textos do original**, com correções autorizadas por Ricardo em 22/12/2026: erros de digitação, links trocados, organizador e datas reais (ver histórico do Git). Reorganizar não muda texto: as áreas de O Escritório viram `<details>` montados pelo `build.py` a partir dos mesmos fragmentos.
 - **Linha "Atuação" dos advogados** (`FOCO` no `build.py`) é derivada do currículo e dos livros de cada um; confirmar com o escritório antes da produção.
 - **Endereços extintos** (`redirecionar` em `content/blog.json`) viram página com refresh, canonical e noindex, fora do sitemap. Hoje: a categoria duplicada `pensão-alimentícia-1`.
-- **Dados estruturados** (schema.org `LegalService` na home e no contato; advogados como `Person`).
+- **Dados estruturados** (schema.org `LegalService` na home, advogados e contato, com áreas em `knowsAbout` e `hasMap`; advogados como `Person`; cada post como `Article` com o escritório de autor). Sem coordenadas: o OpenStreetMap só localiza a avenida, não o número 3300, e a localização exata vem do Perfil da Empresa no Google.
+- **SEO**: títulos com o assunto primeiro e a marca no fim, até ~67 caracteres; `robots.txt` com o sitemap só no build `--indexar`; imagem de compartilhamento `og.jpg` (1200×630, foto do topo + logo) e `og.png` quadrado como logo.
 - **Ano do rodapé** sai do build; o workflow roda em 1º de janeiro para atualizá-lo.
 - **Mesmos caminhos do Wix** (`/post/usucapião-em-cartório`, `/artigos/categories/...`), cada um como pasta com `index.html`.
 - **noindex por meta tag**, sem bloquear no robots.txt: o buscador precisa ler a página para ver o noindex. O canonical só sai com `--indexar`.
