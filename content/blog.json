@@ -1,0 +1,179 @@
+{
+  "autor": "Toledo Niess Advocacia e Consultoria Jurídica",
+  "categorias": [
+    {
+      "slug": "direito-do-trabalho",
+      "nome": "Direito do Trabalho"
+    },
+    {
+      "slug": "gestante",
+      "nome": "Gestante"
+    },
+    {
+      "slug": "pensão-alimentícia",
+      "nome": "Pensão Alimentícia"
+    },
+    {
+      "slug": "direito-de-família",
+      "nome": "Direito de Família"
+    },
+    {
+      "slug": "direito-internacional",
+      "nome": "Direito Internacional"
+    },
+    {
+      "slug": "pensão-alimentícia-1",
+      "nome": "Pensão Alimentícia"
+    },
+    {
+      "slug": "direito-imobiliário",
+      "nome": "Direito Imobiliário"
+    }
+  ],
+  "posts": [
+    {
+      "slug": "usucapião-em-cartório",
+      "arquivo": "usucapiao",
+      "titulo": "Usucapião em Cartório",
+      "resumo": "Atualmente, além de poder pedir o reconhecimento da usucapião por meio de um processo judicial, é também possível, tratando-se de bem imóvel",
+      "descricao": "Atualmente, além de poder pedir o reconhecimento da usucapião por meio de um processo judicial, é também possível, tratando-se de bem imóvel",
+      "data": "17 de ago. de 2020",
+      "iso": "2020-08-17",
+      "leitura": "3 min de leitura",
+      "atualizado": null,
+      "categorias": [
+        "direito-imobiliário"
+      ],
+      "recentes": []
+    },
+    {
+      "slug": "revisão-de-alimentos",
+      "arquivo": "revisao",
+      "titulo": "Revisão de Alimentos",
+      "resumo": "A revisão da obrigação alimentar abrange a modificação para mais ou para menos, bem como a exoneração dos alimentos determinados pelo...",
+      "descricao": "Sobre as possibilidades de revisão da pensão alimentícia.",
+      "data": "22 de jun. de 2020",
+      "iso": "2020-06-22",
+      "leitura": "2 min de leitura",
+      "atualizado": null,
+      "categorias": [
+        "direito-de-família",
+        "pensão-alimentícia-1"
+      ],
+      "recentes": [
+        "paternidade-os-pais",
+        "o-direito-do-nascituro-de-receber-alimentos"
+      ]
+    },
+    {
+      "slug": "paternidade-os-pais",
+      "arquivo": "paternidade",
+      "titulo": "Investigação de paternidade e suas consequências",
+      "resumo": "Paternidade, presunção, ação de contestação de paternidade, ação de investigação de paternidade Destinando-se a preservar a paz familiar,...",
+      "descricao": "Paternidade, presunção, ação de contestação de paternidade, ação de investigação de paternidade",
+      "data": "22 de jun. de 2020",
+      "iso": "2020-06-22",
+      "leitura": "2 min de leitura",
+      "atualizado": "22 de jun. de 2020",
+      "categorias": [
+        "direito-de-família",
+        "pensão-alimentícia-1"
+      ],
+      "recentes": [
+        "revisão-de-alimentos",
+        "o-direito-do-nascituro-de-receber-alimentos"
+      ]
+    },
+    {
+      "slug": "o-direito-do-nascituro-de-receber-alimentos",
+      "arquivo": "nascituro",
+      "titulo": "O direito do nascituro de receber alimentos",
+      "resumo": "Para nós, o direito a alimentos precede o nascimento com vida, inclusive para ensejá-lo.",
+      "descricao": "Sobre o direito do bebê de receber pensão alimentícia antes mesmo do nascimento.",
+      "data": "22 de jun. de 2020",
+      "iso": "2020-06-22",
+      "leitura": "2 min de leitura",
+      "atualizado": null,
+      "categorias": [
+        "pensão-alimentícia",
+        "direito-de-família",
+        "pensão-alimentícia-1"
+      ],
+      "recentes": [
+        "revisão-de-alimentos",
+        "paternidade-os-pais"
+      ]
+    },
+    {
+      "slug": "homologação-de-sentença-estrangeira",
+      "arquivo": "homologacao",
+      "titulo": "Homologação de sentença estrangeira",
+      "resumo": "O Processo de Homologação A natureza do processo de homologação da sentença estrangeira é jurisdicional, e aquele que provoca a atividade...",
+      "descricao": "Sobre os processos de Homologação e de Execução da sentença estrangeira.",
+      "data": "22 de jun. de 2020",
+      "iso": "2020-06-22",
+      "leitura": "6 min de leitura",
+      "atualizado": null,
+      "categorias": [
+        "direito-internacional"
+      ],
+      "recentes": []
+    },
+    {
+      "slug": "a-prisão-civil-do-devedor-de-alimentos",
+      "arquivo": "prisao-civil",
+      "titulo": "A prisão civil do devedor de alimentos",
+      "resumo": "Na medida especial de execução prevista no art. 911, do Código de Processo Civil, o juiz manda citar o devedor de alimentos para, em três...",
+      "descricao": "Quem não paga a pensão alimentícia está sujeito à prisão. Entenda.",
+      "data": "22 de jun. de 2020",
+      "iso": "2020-06-22",
+      "leitura": "6 min de leitura",
+      "atualizado": null,
+      "categorias": [
+        "pensão-alimentícia",
+        "direito-de-família",
+        "pensão-alimentícia-1"
+      ],
+      "recentes": [
+        "revisão-de-alimentos",
+        "paternidade-os-pais"
+      ]
+    },
+    {
+      "slug": "empregada-gestante",
+      "arquivo": "empregada-gestante",
+      "titulo": "Empregada Gestante",
+      "resumo": "O legislador ao proteger a empregada gestante, procurou atingir duas finalidades precípuas: por um lado, proteger o trabalho da mulher, e...",
+      "descricao": "Entenda os direitos da empregada gestante",
+      "data": "22 de jun. de 2020",
+      "iso": "2020-06-22",
+      "leitura": "7 min de leitura",
+      "atualizado": null,
+      "categorias": [
+        "direito-do-trabalho",
+        "gestante"
+      ],
+      "recentes": [
+        "a-descoberta-da-gravidez-após-o-término-do-contrato-de-trabalho"
+      ]
+    },
+    {
+      "slug": "a-descoberta-da-gravidez-após-o-término-do-contrato-de-trabalho",
+      "arquivo": "gravidez",
+      "titulo": "A descoberta da gravidez após o término do contrato de trabalho",
+      "resumo": "Direitos poderão permanecer após término do contrato de trabalho Em outubro de 2018, por 8 votos a 1, o Plenário do Supremo Tribunal...",
+      "descricao": "Gravidez: Direitos poderão permanecer após término do contrato de trabalho",
+      "data": "22 de jun. de 2020",
+      "iso": "2020-06-22",
+      "leitura": "4 min de leitura",
+      "atualizado": null,
+      "categorias": [
+        "direito-do-trabalho",
+        "gestante"
+      ],
+      "recentes": [
+        "empregada-gestante"
+      ]
+    }
+  ]
+}

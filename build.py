@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""Gera o site estático em dist/ a partir de content/ e static/. Só biblioteca padrão.
+
+Prévia (padrão): python3 build.py
+Produção:        python3 build.py --base / --origem https://www.toledoniess.com.br --indexar
+"""
+import argparse
+import html
+import json
+import re
+import shutil
+from pathlib import Path
+from urllib.parse import quote
+
+RAIZ = Path(__file__).resolve().parent
+CONTENT = RAIZ / "content"
+SAIDA = RAIZ / "dist"
+
+MARCA = "Toledo Niess Advocacia e Consultoria Jurídica"
+EMAIL = "advocacia@toledoniess.com.br"
+ASSUNTO = quote("Contato através do website toledoniess.com.br")
+WHATSAPP = "https://api.whatsapp.com/send?phone=5511916652932"
+MAPA = "https://maps.google.com/maps?q=" + quote("Av. Vereador José Diniz, 3300 - Campo Belo, São Paulo - SP") + "&z=15&hl=pt-BR&output=embed"
+
+MENU = [("escritorio", "O ESCRITÓRIO"), ("advogados", "ADVOGADOS"), ("artigos", "ARTIGOS"), ("livros", "LIVROS"), ("contato", "CONTATO")]
+
+ADVOGADOS = [
+    ("andrea-kahn", "DRA. ANDRÉA PATRÍCIA TOLEDO TÁVORA NIESS KAHN", "SÓCIA - OAB/SP 221.337", "Dra. Andréa Kahn", 540, 739),
+    ("luciana-souza", "DRA. LUCIANA TOLEDO NIESS DE SOUZA", "SÓCIA - OAB/SP 195.377", "Dra. Luciana Souza", 369, 434),
+    ("lucy-niess", "DRA. LUCY TOLEDO DAS DORES NIESS", "SÓCIA - OAB/SP 33.882", "Dra. Lucy Niess", 210, 280),
+    ("pedro-niess", "DR. PEDRO HENRIQUE TÁVORA NIESS", "SÓCIO - OAB/SP 33.697", "Dr. Pedro Niess", 920, 1320),
+]
+
+# Colunas da página de livros, na ordem do original.
+LIVROS = [
+    [
+        ("ordem-publica", "Ordem Pública e Homologação de Decisão Estrangeira no Brasil (2019)"),
+        ("alimentos", "Alimentos (2004)"),
+        ("comentarios-dudh", "Comentários à Declaração Universal dos Direitos Humanos (2011)"),
+    ],
+    [
+        ("direito-eleitoral", "Direito Eleitoral (2016)"),
+        ("pessoas-portadoras", "Pessoas portadoras de deficiência no direito brasileiro (2003)"),
+        ("direito-ambiental", "Direito Ambiental - Vol. 2 (2015)"),
+    ],
+]
+
+AREAS = [
+    ("pessoasfsicas", "pessoas", "PARA PESSOAS FÍSICAS", "icone-pessoas"),
+    ("empresas", "empresas", "PARA EMPRESAS", "icone-empresas"),
+    ("eleitoral", "eleitoral", "PARA PARTIDOS, CANDIDATOS,<br>PRÉ-CANDIDATOS E COLIGAÇÕES", "icone-eleitoral"),
+    ("assessoria", "assessoria", "ASSESSORIA E CONCILIAÇÕES", "icone-assessoria"),
+]
+
+ATUACAO = [
+    ("pessoasfsicas", "pessoas", "PARA<br>PESSOAS FÍSICAS", "icone-pessoas-preto"),
+    ("empresas", "empresas", "PARA<br>EMPRESAS", "icone-empresas"),
+    ("eleitoral", "eleitoral", "PARA PARTIDOS POLÍTICOS,<br>PRÉ-CANDIDATOS, CANDIDATOS E COLIGAÇÕES", "icone-eleitoral-preto"),
+    ("assessoria", "assessoria", "ASSESSORIA E CONCILIAÇÕES", "icone-assessoria"),
+]
+
+BLOG = json.loads((CONTENT / "blog.json").read_text(encoding="utf-8"))
+POSTS = {p["slug"]: p for p in BLOG["posts"]}
+CATEGORIAS = {c["slug"]: c["nome"] for c in BLOG["categorias"]}
+
+esc = html.escape
+
+
+class Site:
+    def __init__(self, base, origem, indexar):
+        self.base = "/" + base.strip("/") + "/" if base.strip("/") else "/"
+        self.origem = origem.rstrip("/")
+        self.indexar = indexar
+        self.caminhos = []
+
+    def url(self, caminho=""):
+        """URL interna a partir de um caminho legível ('post/usucapião-em-cartório')."""
+        return self.base + (quote(caminho) + "/" if caminho else "")
+
+    def img(self, nome):
+        return f"{self.base}img/{nome}"
+
+    def fragmento(self, nome):
+        texto = (CONTENT / f"{nome}.html").read_text(encoding="utf-8")
+        return texto.replace("{{base}}", self.base)
+
+    def gravar(self, caminho, titulo, descricao, corpo, ativo=None, whatsapp=False, tipo="website", imagem="og.png", arquivo=None):
+        absoluta = self.origem + self.url(caminho)
+        meta = [] if arquivo else [
+            f'<meta property="og:type" content="{tipo}">',
+            f'<meta property="og:site_name" content="{MARCA}">',
+            '<meta property="og:locale" content="pt_BR">',
+            f'<meta property="og:title" content="{esc(titulo)}">',
+            f'<meta property="og:description" content="{esc(descricao)}">',
+            f'<meta property="og:url" content="{absoluta}">',
+            f'<meta property="og:image" content="{self.origem}{self.img(imagem)}">',
+        ]
+        if not self.indexar or arquivo:
+            meta.insert(0, '<meta name="robots" content="noindex,nofollow">')
+        else:
+            meta.insert(0, f'<link rel="canonical" href="{absoluta}">')
+        itens = "\n".join(
+            f'        <li><a href="{self.url(c)}"{" class=\"ativo\"" if c == ativo else ""}{" aria-current=\"page\"" if c == caminho else ""}>{t}</a></li>'
+            for c, t in MENU
+        )
+        flutuante = (
+            f'<a class="whats" href="{WHATSAPP}" target="_blank" rel="noopener">'
+            f'<img src="{self.img("whatsapp.webp")}" alt="Envie uma mensagem pelo Whatsapp" width="55" height="55"></a>\n'
+            if whatsapp else ""
+        )
+        pagina = f"""<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(titulo)}</title>
+<meta name="description" content="{esc(descricao)}">
+{chr(10).join(meta)}
+<link rel="icon" type="image/png" href="{self.img("favicon.png")}">
+<link rel="preload" href="{self.base}fonts/anton-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{self.base}site.css">
+<script src="{self.base}site.js" defer></script>
+</head>
+<body id="topo">
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header class="cabecalho">
+  <div class="cabecalho-caixa">
+    <a class="logo" href="{self.url()}"><img src="{self.img("logo-branco.webp")}" alt="Toledo Niess Advocacia Humanizada" width="250" height="51"></a>
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav id="menu" class="menu" aria-label="Principal">
+      <ul>
+{itens}
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="conteudo">
+{corpo.strip()}
+</main>
+{flutuante}<footer class="rodape">
+  <a href="#topo"><svg viewBox="0 0 30 18" width="30" height="18" aria-hidden="true"><path d="M2 16 15 3l13 13" fill="none" stroke="currentColor" stroke-width="3"/></svg>VOLTAR AO TOPO</a>
+  <p>©2022 por Toledo Niess</p>
+</footer>
+</body>
+</html>
+"""
+        destino = SAIDA / arquivo if arquivo else SAIDA / caminho / "index.html"
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        with open(destino, "w", encoding="utf-8", newline="\n") as f:
+            f.write(pagina)
+        if not arquivo:
+            self.caminhos.append(caminho)
+
+    # --- blocos ---
+
+    def faixa(self, titulo, nivel="h1"):
+        return f"""<div class="faixa">
+  <img src="{self.img("tn.webp")}" alt="" width="86" height="51">
+  <{nivel}>{titulo}</{nivel}>
+</div>"""
+
+    def sociais(self, cor):
+        return f"""<div class="sociais">
+  <a href="http://www.facebook.com/toledoniess" target="_blank" rel="noopener"><img src="{self.img(f"facebook-{cor}.webp")}" alt="Facebook" width="28" height="28"></a>
+  <a href="https://www.instagram.com/toledoniess/" target="_blank" rel="noopener"><img src="{self.img(f"instagram-{cor}.webp")}" alt="Instagram" width="28" height="28"></a>
+</div>"""
+
+    def canais(self):
+        """Ocupa o lugar do formulário do Wix."""
+        return f"""<div class="canais">
+  <a href="{WHATSAPP}" target="_blank" rel="noopener"><strong>Whatsapp</strong> (011) 91665-2932</a>
+  <a href="tel:+551150929141"><strong>Telefone</strong> (011) 5092-9141</a>
+  <a href="mailto:{EMAIL}?subject={ASSUNTO}"><strong>Email</strong> {EMAIL}</a>
+</div>"""
+
+    def ancoras(self, itens):
+        return '<nav class="ancoras" aria-label="Nesta página">\n' + "\n".join(
+            f'  <a href="#{i}"><span>{t}</span></a>' for i, t in itens) + "\n</nav>"
+
+    def autor(self, post):
+        return f"""<div class="autor">
+  <img src="{self.img("autor.webp")}" alt="" width="32" height="32">
+  <p><span>{BLOG["autor"]}</span> <span><time datetime="{post["iso"]}">{post["data"]}</time> • {post["leitura"]}</span></p>
+</div>"""
+
+    def barra(self, atual):
+        def link(slug, nome):
+            marca = ' aria-current="page"' if slug == atual else ""
+            return f'<a href="{self.url("artigos" + (f"/categories/{slug}" if slug else ""))}"{marca}>{nome}</a>'
+        cats = [("", "Todos os posts")] + list(CATEGORIAS.items())
+        return f"""<nav class="barra" aria-label="Categorias">
+  {" ".join(link(*c) for c in cats[:4])}
+  <details><summary>Mais</summary><div>{" ".join(link(*c) for c in cats[4:])}</div></details>
+</nav>"""
+
+    def cartao(self, p, nivel="h2"):
+        return f"""<article class="cartao">
+  <a href="{self.url("post/" + p["slug"])}" tabindex="-1" aria-hidden="true"><img src="{self.img(f"post-{p['arquivo']}.webp")}" alt="" width="291" height="218" loading="lazy"></a>
+  <div>
+    {self.autor(p)}
+    <{nivel}><a href="{self.url("post/" + p["slug"])}">{esc(p["titulo"])}</a></{nivel}>
+    <p>{esc(p["resumo"], quote=False)}</p>
+  </div>
+</article>"""
+
+    # --- páginas ---
+
+    def home(self):
+        itens = "\n".join(f"""<div class="item">
+  <a href="{self.url("escritorio")}#{ancora}"><img src="{self.img(icone + ".webp")}" alt="" width="160" height="160" loading="lazy">
+  <h3>{titulo}</h3></a>
+  <div class="texto">{self.fragmento("home/atuacao-" + arq)}</div>
+</div>""" for ancora, arq, titulo, icone in ATUACAO)
+        corpo = f"""<section class="hero">
+  <h1><img src="{self.img("logo-cartao.webp")}" alt="{MARCA}" width="170" height="118"></h1>
+</section>
+<section class="filosofia">
+  <img src="{self.img("tn.webp")}" alt="" width="86" height="51">
+  <h2>NOSSA FILOSOFIA</h2>
+  {self.fragmento("home/filosofia")}
+</section>
+<section class="atuacao">
+  <img src="{self.img("tn.webp")}" alt="" width="86" height="51">
+  <h2>ATUAÇÃO</h2>
+  <p class="chamada">Clique no item para maiores detalhes.</p>
+  <div class="itens">
+{itens}
+  </div>
+  <a class="botao-contorno" href="{self.url("escritorio")}">Mais sobre o escritório</a>
+</section>
+<section class="fale">
+  <div class="caixa">
+    <h2>FALE CONOSCO</h2>
+    <div class="duas">
+      <div class="dados">{self.fragmento("home/contato")}</div>
+      {self.canais()}
+    </div>
+    {self.sociais("branco")}
+  </div>
+</section>"""
+        self.gravar("", "Advocacia | Toledo Niess Advocacia e Consultoria Jurídica | Brasil",
+                    "Direito de Família, Trabalhista, Cível, Societário, Eleitoral e Sucessões. Confiança, Fidelidade e Respeito. Toledo Niess Advocacia e Serviços Jurídicos.",
+                    corpo, whatsapp=True)
+
+    def escritorio(self):
+        areas = "\n".join(f"""<section id="{ancora}" class="area">
+  <div>
+  <img src="{self.img(icone + ".webp")}" alt="" width="150" height="150" loading="lazy">
+  <h3>{titulo}</h3>
+  {self.fragmento("escritorio/" + arq)}</div>
+</section>""" for ancora, arq, titulo, icone in AREAS)
+        corpo = f"""<div class="faixa faixa-logo"><img src="{self.img("logo-horizontal.webp")}" alt="Toledo Niess Advocacia Humanizada" width="791" height="156"></div>
+<div class="caixa escritorio">
+<section id="o-escritorio" class="linha">
+  <div><h1>O ESCRITÓRIO</h1><p class="sub">Ambiente familiar e de confiança</p></div>
+  <div>{self.fragmento("escritorio/escritorio")}</div>
+</section>
+<section class="linha">
+  <div><h2>ÁREAS DE ATUAÇÃO</h2><p class="sub">Ampla abrangência - apoio integral ao cliente</p></div>
+  <div>{self.fragmento("escritorio/areas")}</div>
+</section>
+{areas}
+<section id="satisfacao" class="linha">
+  <div><h2>SATISFAÇÃO</h2><p class="sub">Clientes satisfeitos sempre</p></div>
+  <div>{self.fragmento("escritorio/satisfacao")}</div>
+</section>
+</div>
+{self.ancoras([("o-escritorio", "O Escritório"), ("pessoasfsicas", "Pessoas Físicas"), ("empresas", "Empresas"), ("eleitoral", "Eleitoral"), ("assessoria", "Assessoria"), ("satisfacao", "Satisfação")])}"""
+        self.gravar("escritorio", f"O ESCRITÓRIO | {MARCA}",
+                    "Conheça o escritório Toledo Niess e suas áreas de atuação para pessoas físicas, empresas, partidos e candidatos, além de assessoria e conciliação.",
+                    corpo, "escritorio")
+
+    def advogados(self):
+        blocos = "\n".join(f"""<section id="{slug}" class="advogado">
+  <img src="{self.img(slug + ".webp")}" alt="{curto}" width="{larg}" height="{alt}"{' loading="lazy"' if i else ''}>
+  <div>
+    <h2>{nome}</h2>
+    <p class="oab">{oab}</p>
+    <div class="curriculo">{self.fragmento("advogados/" + slug)}</div>
+    <a class="botao" href="{self.url("contato")}">FALE COMIGO</a>
+  </div>
+</section>""" for i, (slug, nome, oab, curto, larg, alt) in enumerate(ADVOGADOS))
+        corpo = f"""{self.faixa("ADVOGADOS")}
+<div class="caixa advogados">
+{blocos}
+</div>
+{self.ancoras([(a[0], a[3]) for a in ADVOGADOS])}"""
+        self.gravar("advogados", f"ADVOGADOS | {MARCA}",
+                    "Formação e atuação de Andréa Patrícia Toledo Távora Niess Kahn, Luciana Toledo Niess de Souza, Lucy Toledo das Dores Niess e Pedro Henrique Távora Niess.",
+                    corpo, "advogados")
+
+    def livros(self):
+        colunas = "\n".join('<div class="coluna">\n' + "\n".join(f"""<article class="livro">
+  <h2>{titulo}</h2>
+  <img src="{self.img(f"livro-{slug}.webp")}" alt="Capa do livro {titulo}" width="319" height="349" loading="lazy">
+  <div>{self.fragmento("livros/" + slug)}</div>
+</article>""" for slug, titulo in coluna) + "\n</div>" for coluna in LIVROS)
+        self.gravar("livros", f"LIVROS | {MARCA}",
+                    "Livros publicados pelos advogados do escritório Toledo Niess: Direito Internacional, Eleitoral, Ambiental, Direitos Humanos, alimentos e pessoas com deficiência.",
+                    f'{self.faixa("LIVROS PUBLICADOS")}\n<div class="caixa livros">\n{colunas}\n</div>', "livros", whatsapp=True)
+
+    def contato(self):
+        corpo = f"""{self.faixa("CONTATO")}
+<div class="caixa contato">
+  <div>
+    <h2>CONTE COM A EXPERIÊNCIA DE NOSSA EQUIPE. ENTRE EM CONTATO AGORA MESMO.</h2>
+    <div class="dados">{self.fragmento("contato/dados")}</div>
+    {self.sociais("cinza")}
+  </div>
+  <div>
+    <iframe src="{esc(MAPA)}" title="Mapa: {MARCA}" width="460" height="209" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    {self.canais()}
+  </div>
+</div>"""
+        self.gravar("contato", "CONTATO | Toledo Niess",
+                    "Fale com o escritório Toledo Niess por WhatsApp, telefone ou e-mail. Av. Vereador José Diniz, 3300, cj. 407, Campo Belo, São Paulo. Atendimento com hora marcada.",
+                    corpo, "contato", whatsapp=True)
+
+    def listagem(self, caminho, titulo, descricao, atual, posts):
+        corpo = f"""{self.faixa("ARTIGOS")}
+<div class="caixa blog">
+{self.barra(atual)}
+<div class="grade">
+{chr(10).join(self.cartao(p) for p in posts)}
+</div>
+</div>"""
+        self.gravar(caminho, titulo, descricao, corpo, "artigos", whatsapp=True)
+
+    def post(self, p):
+        cats = "\n".join(f'  <li><a href="{self.url("artigos/categories/" + c)}">{CATEGORIAS[c]}</a></li>' for c in p["categorias"])
+        atualizado = f'<p class="atualizado">Atualizado: {p["atualizado"]}</p>' if p["atualizado"] else ""
+        recentes = ""
+        if p["recentes"]:
+            recentes = f"""<section class="recentes">
+<header><h2>Posts recentes</h2><a href="{self.url("artigos")}">Ver tudo</a></header>
+<div class="grade">
+{chr(10).join(self.cartao(POSTS[s], "h3") for s in p["recentes"])}
+</div>
+</section>"""
+        link = quote(self.origem + self.url("post/" + p["slug"]), safe="")
+        corpo = f"""<div class="caixa blog">
+{self.barra(None)}
+<article class="post">
+{self.autor(p)}
+<h1>{esc(p["titulo"])}</h1>
+{atualizado}
+<div class="corpo">
+{self.fragmento("posts/" + p["arquivo"])}</div>
+<footer>
+<p class="partilhar">Compartilhar:
+  <a href="https://www.facebook.com/sharer/sharer.php?u={link}" target="_blank" rel="noopener">Facebook</a>
+  <a href="https://twitter.com/intent/tweet?url={link}" target="_blank" rel="noopener">X</a>
+  <a href="https://www.linkedin.com/sharing/share-offsite/?url={link}" target="_blank" rel="noopener">LinkedIn</a></p>
+<ul class="categorias">
+{cats}
+</ul>
+</footer>
+</article>
+{recentes}
+</div>"""
+        self.gravar("post/" + p["slug"], p["titulo"], p["descricao"], corpo, tipo="article", imagem=f"post-{p['arquivo']}.webp")
+
+    def nao_encontrada(self):
+        corpo = f"""{self.faixa("PÁGINA NÃO ENCONTRADA")}
+<div class="caixa vazio">
+  <p>O endereço que você abriu não existe ou mudou de lugar.</p>
+  <a class="botao-contorno" href="{self.url()}">Ir para a página inicial</a>
+</div>"""
+        self.gravar("", f"Página não encontrada | {MARCA}", "O endereço que você abriu não existe ou mudou de lugar.", corpo, arquivo="404.html")
+
+    def sitemap(self):
+        linhas = "\n".join(f"  <url><loc>{self.origem}{self.url(c)}</loc></url>" for c in self.caminhos)
+        with open(SAIDA / "sitemap.xml", "w", encoding="utf-8", newline="\n") as f:
+            f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{linhas}\n</urlset>\n')
+
+    def gerar(self):
+        if SAIDA.exists():
+            shutil.rmtree(SAIDA)
+        shutil.copytree(RAIZ / "static", SAIDA)
+        self.home()
+        self.escritorio()
+        self.advogados()
+        self.livros()
+        self.contato()
+        self.listagem("artigos", f"ARTIGOS | {MARCA}",
+                      "Artigos do escritório Toledo Niess sobre Direito de Família, do Trabalho, Imobiliário e Internacional.",
+                      "", BLOG["posts"])
+        for slug, nome in CATEGORIAS.items():
+            posts = [p for p in BLOG["posts"] if slug in p["categorias"]]
+            self.listagem(f"artigos/categories/{slug}", nome,
+                          f"{nome}: artigos do escritório Toledo Niess. " + "; ".join(p["titulo"] for p in posts) + ".", slug, posts)
+        for p in BLOG["posts"]:
+            self.post(p)
+        self.nao_encontrada()
+        self.sitemap()
+        sobra = [f for f in SAIDA.rglob("*.html") if re.search(r"\{\{|wixsite|wixstatic|parastorage", f.read_text(encoding="utf-8"))]
+        assert not sobra, sobra
+        print(f"{len(self.caminhos)} páginas + 404 em {SAIDA} (base {self.base}, {'indexável' if self.indexar else 'noindex'})")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--base", default="/toledoniess-site/")
+    ap.add_argument("--origem", default="https://ricardok-sp.github.io")
+    ap.add_argument("--indexar", action="store_true", help="publica sem noindex e com canonical")
+    a = ap.parse_args()
+    Site(a.base, a.origem, a.indexar).gerar()
