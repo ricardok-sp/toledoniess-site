@@ -1,5 +1,5 @@
-# Prévia com noindex. Não configura domínio próprio.
-name: Prévia no GitHub Pages
+# Produção em www.toledoniess.com.br (domínio configurado no GitHub Pages; DNS no Registro.br).
+name: Site no GitHub Pages
 on:
   push:
     branches: [main]
@@ -21,7 +21,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: python3 build.py --base /toledoniess-site/ --origem https://ricardok-sp.github.io
+      - run: python3 build.py --base / --origem https://www.toledoniess.com.br --indexar
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

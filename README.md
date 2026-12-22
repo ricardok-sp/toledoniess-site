@@ -2,12 +2,13 @@
 
 Versão estática do site da Toledo Niess Advocacia, copiada de https://ricardokahn.wixsite.com/toledoniess em 22/12/2026.
 
-- Prévia (noindex): https://ricardok-sp.github.io/toledoniess-site/
-- O site oficial continua no Wix. Nada aqui altera o DNS de toledoniess.com.br.
+- Produção: https://www.toledoniess.com.br (desde 22/12/2026; o endereço sem www e o antigo ricardok-sp.github.io/toledoniess-site redirecionam para ele).
+- DNS no Registro.br: raiz com os 4 A do GitHub Pages (185.199.108–111.153), `www` CNAME `ricardok-sp.github.io`, TXT `_github-pages-challenge-ricardok-sp` de verificação do domínio. Os MX (e-mail no Google) não fazem parte do site e não devem ser mexidos.
+- O Wix deixou de servir o domínio.
 
 ## Como funciona
 
-`build.py` (só biblioteca padrão do Python) junta `content/` e `static/` em `dist/`. O `dist/` não vai para o Git: a cada push na `main`, `.github/workflows/previa.yml` gera e publica a prévia.
+`build.py` (só biblioteca padrão do Python) junta `content/` e `static/` em `dist/`. O `dist/` não vai para o Git: a cada push na `main`, `.github/workflows/previa.yml` gera e publica o site em produção (indexável, com canonical).
 
 ```
 python3 build.py                                   # prévia: base /toledoniess-site/, noindex
