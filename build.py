@@ -129,7 +129,7 @@ class Site:
         )
         flutuante = (
             f'<a class="whats" href="{WHATSAPP}" target="_blank" rel="noopener">'
-            f'<img src="{self.img("whatsapp.webp")}" alt="Envie uma mensagem pelo Whatsapp" width="55" height="55"></a>\n'
+            f'<img src="{self.img("whatsapp.webp")}" alt="Envie uma mensagem pelo WhatsApp" width="55" height="55"></a>\n'
             if whatsapp else ""
         )
         pagina = f"""<!DOCTYPE html>
@@ -192,7 +192,7 @@ class Site:
     def canais(self):
         """Ocupa o lugar do formulário do Wix."""
         return f"""<div class="canais">
-  <a href="{WHATSAPP}" target="_blank" rel="noopener"><strong>Whatsapp</strong> (011) 91665-2932</a>
+  <a href="{WHATSAPP}" target="_blank" rel="noopener"><strong>WhatsApp</strong> (011) 91665-2932</a>
   <a href="tel:+551150929141"><strong>Telefone</strong> (011) 5092-9141</a>
   <a href="mailto:{EMAIL}?subject={ASSUNTO}"><strong>Email</strong> {EMAIL}</a>
 </div>"""
@@ -283,7 +283,7 @@ class Site:
   <p class="lema">Advocacia humanizada: confiança, fidelidade e respeito</p>
   <p class="hora">Atendimento apenas com hora marcada</p>
   <div class="acoes">
-    <a class="botao" href="{WHATSAPP}" target="_blank" rel="noopener">Agendar pelo Whatsapp</a>
+    <a class="botao" href="{WHATSAPP}" target="_blank" rel="noopener">Agendar pelo WhatsApp</a>
     <a class="botao-claro" href="{self.url("contato")}">Outros contatos</a>
   </div>
 </section>
